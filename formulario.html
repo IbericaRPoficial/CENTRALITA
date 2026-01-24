@@ -36,26 +36,60 @@
             max-width: 450px;
         }
 
-        h2 { text-align: left; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; font-size: 22px; }
+        h2 {
+            text-align: left;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 22px;
+        }
 
         .form-group { margin-bottom: 20px; }
 
-        label { display: block; margin-bottom: 8px; font-size: 11px; color: #90a4ae; text-transform: uppercase; font-weight: bold; }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: #90a4ae;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
 
         input, textarea, select {
-            width: 100%; padding: 12px; border: 1px solid var(--color-borde);
-            border-radius: 4px; background-color: var(--color-input); color: #fff; box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--color-borde);
+            border-radius: 4px;
+            background-color: var(--color-input);
+            color: #fff;
+            box-sizing: border-box;
         }
 
         button {
-            width: 100%; padding: 16px; border: none; background-color: var(--color-secundario);
-            color: #fff; font-weight: 800; text-transform: uppercase; cursor: pointer; transition: 0.3s;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            background-color: var(--color-secundario);
+            color: #fff;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
         }
 
-        button:disabled { background-color: #444; cursor: not-allowed; opacity: 0.6; }
+        button:disabled {
+            background-color: #444;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
 
         #cooldown-msg {
-            display: none; color: #ffeb3b; font-size: 12px; text-align: center; margin-top: 10px; font-weight: bold;
+            display: none;
+            color: #ffeb3b;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -68,10 +102,12 @@
             <label>Nombre</label>
             <input type="text" id="nombre" required placeholder="Su nombre">
         </div>
+
         <div class="form-group">
             <label>Ubicación</label>
             <input type="text" id="ubicacion" required placeholder="Dirección exacta">
         </div>
+
         <div class="form-group">
             <label>Servicio</label>
             <select id="servicio" required>
@@ -79,16 +115,19 @@
                 <option value="policia">Policía</option>
                 <option value="bomberos">Bomberos</option>
                 <option value="sanitario">Sanitario</option>
-                <option value="rescate">Rescate</option>
+                <option value="asistencia_carretera">Asistencia en carretera</option>
             </select>
         </div>
+
         <div class="form-group">
             <label>Explicación</label>
             <textarea id="explicacion" required placeholder="Describa la emergencia..."></textarea>
         </div>
 
         <button type="submit" id="btnEnviar">Transmitir Alerta</button>
-        <div id="cooldown-msg">BLOQUEO DE SEGURIDAD: ESPERE <span id="timer">05:00</span></div>
+        <div id="cooldown-msg">
+            BLOQUEO DE SEGURIDAD: ESPERE <span id="timer">05:00</span>
+        </div>
     </form>
 </div>
 
@@ -118,7 +157,7 @@ function checkCooldown() {
     const lastSubmit = localStorage.getItem('lastSubmit112');
     if (lastSubmit) {
         const diff = Date.now() - parseInt(lastSubmit);
-        const cooldownTime = 5 * 60 * 1000; // 5 minutos
+        const cooldownTime = 5 * 60 * 1000;
 
         if (diff < cooldownTime) {
             startTimer(cooldownTime - diff);
@@ -131,7 +170,7 @@ function checkCooldown() {
 function startTimer(duration) {
     btn.disabled = true;
     cooldownMsg.style.display = 'block';
-    
+
     let timer = duration / 1000;
     const interval = setInterval(() => {
         let minutes = Math.floor(timer / 60);
@@ -151,7 +190,6 @@ function startTimer(duration) {
     }, 1000);
 }
 
-// Verificar al cargar la página
 checkCooldown();
 
 form.addEventListener('submit', (e) => {
@@ -177,5 +215,6 @@ form.addEventListener('submit', (e) => {
         .catch(() => alert("Error de conexión"));
 });
 </script>
+
 </body>
 </html>
