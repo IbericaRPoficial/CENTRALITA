@@ -1,152 +1,180 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>112 - Panel de Control de Emergencias</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>112 - Envío de Emergencia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --color-primario: #002d57;
+            --color-secundario: #c30000;
+            --color-fondo: #121417;
+            --color-input: #1e2126;
+            --color-texto: #e0e0e0;
+            --color-borde: #3d424d;
+        }
 
-<style>
-/* === ESTÉTICA ORIGINAL INTACTA === */
-:root{
---color-primario:#002d57;
---color-secundario:#c30000;
---color-fondo:#121417;
---color-tabla-fila:#1e2126;
---color-tabla-hover:#2a2e35;
---color-texto:#e0e0e0;
---color-borde:#3d424d;
-}
-body{font-family:'Segoe UI',Roboto; background:var(--color-fondo); color:var(--color-texto); margin:0; padding:20px;}
-h2{border-left:6px solid var(--color-secundario); padding-left:15px; letter-spacing:2px;}
-table{width:100%; border-collapse:collapse; background:var(--color-tabla-fila);}
-th{background:var(--color-primario); padding:14px; text-transform:uppercase;}
-td{padding:12px; border-bottom:1px solid var(--color-borde);}
-tbody tr:hover{background:var(--color-tabla-hover);}
-select{background:#000; color:#00ff41; width:100%;}
-button{width:100%; margin-bottom:4px; font-size:10px; font-weight:bold;}
-.estado{opacity:.3; filter:grayscale(.8)}
-.no-atendido{background:#d9534f;color:#fff}
-.en-proceso{background:#f0ad4e;color:#000}
-.finalizado{background:#5cb85c;color:#fff}
-.descargar-btn{background:#455a64;color:#fff}
-.borrar-btn{background:transparent;color:#ff5252;border:1px solid #ff5252}
-.servicio-necesitado{color:#ffeb3b;font-weight:bold}
-.numero-llamada{color:#00ff41;font-family:monospace}
-</style>
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-fondo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--color-texto);
+        }
+
+        .form-container {
+            background: #1a1c20;
+            padding: 40px;
+            border-radius: 4px;
+            border-top: 6px solid var(--color-secundario);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 { text-align: left; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; font-size: 22px; }
+
+        .form-group { margin-bottom: 20px; }
+
+        label { display: block; margin-bottom: 8px; font-size: 11px; color: #90a4ae; text-transform: uppercase; font-weight: bold; }
+
+        input, textarea, select {
+            width: 100%; padding: 12px; border: 1px solid var(--color-borde);
+            border-radius: 4px; background-color: var(--color-input); color: #fff; box-sizing: border-box;
+        }
+
+        button {
+            width: 100%; padding: 16px; border: none; background-color: var(--color-secundario);
+            color: #fff; font-weight: 800; text-transform: uppercase; cursor: pointer; transition: 0.3s;
+        }
+
+        button:disabled { background-color: #444; cursor: not-allowed; opacity: 0.6; }
+
+        #cooldown-msg {
+            display: none; color: #ffeb3b; font-size: 12px; text-align: center; margin-top: 10px; font-weight: bold;
+        }
+    </style>
 </head>
-
 <body>
 
-<h2>Centralita de Emergencias 112</h2>
+<div class="form-container">
+    <h2><i class="fas fa-phone-alt"></i> Registro 112</h2>
+    <form id="formularioEmergencias">
+        <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" id="nombre" required placeholder="Su nombre">
+        </div>
+        <div class="form-group">
+            <label>Ubicación</label>
+            <input type="text" id="ubicacion" required placeholder="Dirección exacta">
+        </div>
+        <div class="form-group">
+            <label>Servicio</label>
+            <select id="servicio" required>
+                <option value="" disabled selected>Seleccione servicio...</option>
+                <option value="policia">Policía</option>
+                <option value="bomberos">Bomberos</option>
+                <option value="sanitario">Sanitario</option>
+                <option value="asistencia_carretera">Rescate</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Explicación</label>
+            <textarea id="explicacion" required placeholder="Describa la emergencia..."></textarea>
+        </div>
 
-<table id="tablaAvisos">
-<thead>
-<tr>
-<th>ID</th><th>Nombre</th><th>Ubicación</th><th>Servicio</th>
-<th>Explicación</th><th>Unidades</th><th>Prioridad</th>
-<th>Estado</th><th>Informe</th><th>Acción</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
-
-<audio id="alertaAudio" src="alerta.mp3"></audio>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <button type="submit" id="btnEnviar">Transmitir Alerta</button>
+        <div id="cooldown-msg">BLOQUEO DE SEGURIDAD: ESPERE <span id="timer">05:00</span></div>
+    </form>
+</div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import {getDatabase,ref,onValue,runTransaction,update,remove} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getDatabase, ref, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
 
-const {jsPDF}=window.jspdf;
+const firebaseConfig = {
+    apiKey: "AIzaSyAkho8Wvxnygmbl0pRXKGUjBIIP3qyEtK8",
+    authDomain: "proyecto-erlc.firebaseapp.com",
+    databaseURL: "https://proyecto-erlc-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "proyecto-erlc",
+    storageBucket: "proyecto-erlc.firebasestorage.app",
+    messagingSenderId: "213209172438",
+    appId: "1:213209172438:web:63bdcca16bfad791263c77"
+};
 
-const app=initializeApp({
-apiKey:"AIzaSyAkho8Wvxnygmbl0pRXKGUjBIIP3qyEtK8",
-databaseURL:"https://proyecto-erlc-default-rtdb.europe-west1.firebasedatabase.app"
-});
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
 
-const db=getDatabase(app);
-const tabla=document.querySelector("#tablaAvisos tbody");
-const audio=document.getElementById("alertaAudio");
+const form = document.getElementById('formularioEmergencias');
+const btn = document.getElementById('btnEnviar');
+const cooldownMsg = document.getElementById('cooldown-msg');
+const timerDisplay = document.getElementById('timer');
 
-function crearFila(key,data){
-if(!data.numeroLlamada){
-runTransaction(ref(db,"ultimoNumero"),n=>(n||0)+1).then(r=>{
-update(ref(db,"avisos/"+key),{numeroLlamada:r.snapshot.val()});
-data.numeroLlamada=r.snapshot.val();
-pintarFila(key,data);
-});
-}else pintarFila(key,data);
+function checkCooldown() {
+    const lastSubmit = localStorage.getItem('lastSubmit112');
+    if (lastSubmit) {
+        const diff = Date.now() - parseInt(lastSubmit);
+        const cooldownTime = 5 * 60 * 1000; // 5 minutos
+
+        if (diff < cooldownTime) {
+            startTimer(cooldownTime - diff);
+            return true;
+        }
+    }
+    return false;
 }
 
-function pintarFila(key,data){
-if(tabla.querySelector(`[data-key="${key}"]`))return;
+function startTimer(duration) {
+    btn.disabled = true;
+    cooldownMsg.style.display = 'block';
+    
+    let timer = duration / 1000;
+    const interval = setInterval(() => {
+        let minutes = Math.floor(timer / 60);
+        let seconds = Math.floor(timer % 60);
 
-const tr=document.createElement("tr");
-tr.dataset.key=key;
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+        seconds = seconds < 10 ? "0" + seconds : seconds;
 
-tr.innerHTML=`
-<td class="numero-llamada">#${data.numeroLlamada}</td>
-<td>${data.nombre}</td>
-<td>${data.ubicacion}</td>
-<td class="servicio-necesitado">${data.servicio}</td>
-<td>${data.explicacion}</td>
-<td>
-<select multiple class="servicios">
-<option value="policia">Policía</option>
-<option value="bomberos">Bomberos</option>
-<option value="sanitario">Sanitario</option>
-<option value="asistencia_carreteras">Asistencia</option>
-</select>
-</td>
-<td>
-<select class="prioridad">
-<option>baja</option><option>media</option><option>alta</option><option>prioritaria</option>
-</select>
-</td>
-<td>
-<button class="estado no-atendido">No atendido</button>
-<button class="estado en-proceso">En proceso</button>
-<button class="estado finalizado">Finalizado</button>
-</td>
-<td><button class="descargar-btn">PDF</button></td>
-<td><button class="borrar-btn">Eliminar</button></td>
-`;
+        timerDisplay.textContent = minutes + ":" + seconds;
 
-tr.querySelectorAll(".estado").forEach(b=>{
-b.onclick=()=>update(ref(db,"avisos/"+key),{estado:b.textContent.toLowerCase().replace(" ","_")});
-});
-
-tr.querySelector(".servicios").onchange=e=>{
-update(ref(db,"avisos/"+key),{serviciosAsignados:[...e.target.selectedOptions].map(o=>o.value)});
-};
-
-tr.querySelector(".prioridad").onchange=e=>{
-update(ref(db,"avisos/"+key),{prioridad:e.target.value});
-};
-
-tr.querySelector(".borrar-btn").onclick=()=>{
-if(confirm("¿Eliminar aviso?")) remove(ref(db,"avisos/"+key));
-};
-
-tr.querySelector(".descargar-btn").onclick=()=>{
-const doc=new jsPDF();
-doc.text(`INFORME 112 #${data.numeroLlamada}`,105,15,{align:"center"});
-doc.text(`Nombre: ${data.nombre}`,20,30);
-doc.text(`Ubicación: ${data.ubicacion}`,20,40);
-doc.text(`Servicio: ${data.servicio}`,20,50);
-doc.text(`Incidencia: ${data.explicacion}`,20,60);
-doc.save(`112_${data.numeroLlamada}.pdf`);
-};
-
-tabla.appendChild(tr);
+        if (--timer < 0) {
+            clearInterval(interval);
+            btn.disabled = false;
+            cooldownMsg.style.display = 'none';
+            localStorage.removeItem('lastSubmit112');
+        }
+    }, 1000);
 }
 
-onValue(ref(db,"avisos"),snap=>{
-tabla.innerHTML="";
-Object.entries(snap.val()||{}).forEach(([k,v])=>{
-crearFila(k,v);
-audio.play().catch(()=>{});
-});
+// Verificar al cargar la página
+checkCooldown();
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const data = {
+        nombre: document.getElementById('nombre').value.trim(),
+        ubicacion: document.getElementById('ubicacion').value.trim(),
+        servicio: document.getElementById('servicio').value,
+        explicacion: document.getElementById('explicacion').value.trim(),
+        timestamp: serverTimestamp(),
+        estado: 'no_atendido',
+        prioridad: 'media'
+    };
+
+    push(ref(db, 'avisos/'), data)
+        .then(() => {
+            localStorage.setItem('lastSubmit112', Date.now().toString());
+            form.reset();
+            alert("ALERTA TRANSMITIDA CORRECTAMENTE.");
+            startTimer(5 * 60 * 1000);
+        })
+        .catch(() => alert("Error de conexión"));
 });
 </script>
 </body>
