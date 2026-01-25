@@ -230,7 +230,7 @@ function agregarFilaTabla(key, data) {
 
     tr.querySelectorAll('.estado').forEach(btn => {
         btn.addEventListener('click', () => {
-            update(ref(db, 'avisos/asistencia_carreteras/' + key), { estado: btn.textContent.toLowerCase().replace(' ','_') });
+            update(ref(db, 'avisos/' + key), { estado: btn.textContent.toLowerCase().replace(' ','_') });
         });
     });
 
@@ -314,3 +314,4 @@ onValue(ref(db,'avisos/asistencia_carreteras/'),(snapshot)=>{
 </script>
 </body>
 </html>
+
