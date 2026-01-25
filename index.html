@@ -3,315 +3,160 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>112 - Centralita Asistencia Carreteras</title>
+<title>112 - Centralita Unificada</title>
+
 <style>
-:root {
-    --color-primario: #002d57;
-    --color-secundario: #c30000;
-    --color-fondo: #121417;
-    --color-tabla-fila: #1e2126;
-    --color-tabla-hover: #2a2e35;
-    --color-texto: #e0e0e0;
-    --color-borde: #3d424d;
+:root{
+--color-primario:#002d57;
+--color-secundario:#c30000;
+--color-fondo:#121417;
+--color-tabla-fila:#1e2126;
+--color-tabla-hover:#2a2e35;
+--color-texto:#e0e0e0;
+--color-borde:#3d424d;
 }
-body {
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background: var(--color-fondo);
-    padding: 20px;
-    color: var(--color-texto);
-    margin: 0;
-}
-h2 { 
-    text-align: left; 
-    color: #fff; 
-    font-weight: 700; 
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    border-left: 6px solid var(--color-secundario);
-    padding-left: 15px;
-    margin-bottom: 25px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-h2::after {
-    content: "SISTEMA ASISTENCIA CARRETERAS";
-    font-size: 12px;
-    color: rgba(255,255,255,0.5);
-    letter-spacing: 1px;
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--color-tabla-fila);
-    border-radius: 4px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    font-size: 13px;
-}
-th { 
-    background: var(--color-primario); 
-    color: #fff; 
-    font-weight: 600; 
-    text-transform: uppercase;
-    font-size: 11px;
-    padding: 15px 10px;
-    border-bottom: 2px solid var(--color-secundario);
-    text-align: left;
-}
-td { 
-    padding: 12px 10px; 
-    border-bottom: 1px solid var(--color-borde);
-    color: #cfd8dc;
-    vertical-align: middle;
-}
-tbody tr:hover { 
-    background: var(--color-tabla-hover); 
-}
-select { 
-    background: #000;
-    color: #00ff41;
-    padding: 6px; 
-    border-radius: 4px; 
-    border: 1px solid #444; 
-    font-size: 12px;
-    width: 100%;
-    cursor: pointer;
-}
-button { 
-    padding: 8px 10px; 
-    border-radius: 3px; 
-    border: none; 
-    font-weight: bold;
-    text-transform: uppercase;
-    font-size: 10px; 
-    cursor: pointer; 
-    transition: 0.2s;
-    margin-bottom: 4px;
-    width: 100%;
-    display: block;
-}
-.estado { opacity: 0.5; filter: grayscale(0.5); }
-.estado:hover { opacity: 1; filter: grayscale(0); }
-.no-atendido { background: #d9534f; color: white; border-bottom: 2px solid #a9322d; }   
-.en-proceso { background: #f0ad4e; color: #000; border-bottom: 2px solid #c98a2e; }    
-.finalizado { background: #5cb85c; color: white; border-bottom: 2px solid #3d8b3d; }   
-.descargar-btn { background: #455a64; color: white; border: 1px solid #546e7a; }
-.descargar-btn:hover { background: #00bcd4; }
-.borrar-btn { background: transparent; color: #ff5252; border: 1px solid #ff5252; }
-.borrar-btn:hover { background: #ff5252; color: white; }
-.servicio-necesitado {
-    font-weight: bold;
-    color: #ffeb3b;
-    text-transform: uppercase;
-}
-.numero-llamada {
-    font-family: 'Courier New', monospace;
-    color: #00ff41;
-    font-weight: bold;
-    font-size: 14px;
-}
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--color-fondo); }
-::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-secundario); }
+body{font-family:Segoe UI;background:var(--color-fondo);color:var(--color-texto);margin:0;padding:20px}
+h2{border-left:6px solid var(--color-secundario);padding-left:15px}
+table{width:100%;border-collapse:collapse;background:var(--color-tabla-fila)}
+th,td{padding:12px;border-bottom:1px solid var(--color-borde)}
+th{background:var(--color-primario);color:#fff}
+tbody tr:hover{background:var(--color-tabla-hover)}
+.numero-llamada{color:#00ff41;font-family:Courier New;font-weight:bold}
+.servicio-necesitado{color:#ffeb3b;font-weight:bold;text-transform:uppercase}
+button{cursor:pointer;padding:6px 8px;margin-bottom:4px;width:100%}
+.no-atendido{background:#d9534f;color:#fff}
+.en-proceso{background:#f0ad4e;color:#000}
+.finalizado{background:#5cb85c;color:#fff}
+.descargar-btn{background:#455a64;color:#fff}
 </style>
 </head>
+
 <body>
 
-<h2>Centralita Asistencia Carreteras</h2>
+<h2>Centralita 112 — Servicios Unificados</h2>
 
 <table id="tablaAvisos">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Ubicación</th>
-            <th>Servicio Crítico</th>
-            <th>Explicación</th>
-            <th>Asignación</th>
-            <th>Prioridad</th>
-            <th>Estado</th>
-            <th>Informe</th>
-            <th>Acción</th>
-        </tr>
-    </thead>
-    <tbody></tbody>
+<thead>
+<tr>
+<th>ID</th>
+<th>Nombre</th>
+<th>Ubicación</th>
+<th>Servicio</th>
+<th>Explicación</th>
+<th>Estado</th>
+<th>Informe</th>
+</tr>
+</thead>
+<tbody></tbody>
 </table>
 
 <audio id="alertaAudio" src="alerta.mp3"></audio>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getDatabase, ref, onValue, runTransaction, update, remove } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
+import { getDatabase, ref, onValue, runTransaction, update } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
 
 const { jsPDF } = window.jspdf;
 
-const firebaseConfig = {
-    apiKey: "AIzaSyAkho8Wvxnygmbl0pRXKGUjBIIP3qyEtK8",
-    authDomain: "proyecto-erlc.firebaseapp.com",
-    databaseURL: "https://proyecto-erlc-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "proyecto-erlc",
-    storageBucket: "proyecto-erlc.firebasestorage.app",
-    messagingSenderId: "213209172438",
-    appId: "1:213209172438:web:63bdcca16bfad791263c77",
-    measurementId: "G-VC0QNL6DJ1"
+const firebaseConfig={
+apiKey:"AIzaSyAkho8Wvxnygmbl0pRXKGUjBIIP3qyEtK8",
+authDomain:"proyecto-erlc.firebaseapp.com",
+databaseURL:"https://proyecto-erlc-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"proyecto-erlc",
+storageBucket:"proyecto-erlc.firebasestorage.app",
+messagingSenderId:"213209172438",
+appId:"1:213209172438:web:63bdcca16bfad791263c77"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const tabla = document.getElementById('tablaAvisos').querySelector('tbody');
-const alertaAudio = document.getElementById('alertaAudio');
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+const tabla=document.querySelector("#tablaAvisos tbody");
+const audio=document.getElementById("alertaAudio");
 
-function capitalizeSentence(text) {
-    if (!text) return "";
-    return text.replace(/(^\s*\w|[.!?]\s*\w)/g, c => c.toUpperCase());
+function capitalizar(txt){
+return txt?txt.replace(/(^\s*\w|[.!?]\s*\w)/g,c=>c.toUpperCase()):"";
 }
 
-function crearFila(key, data) {
-    if (!data.numeroLlamada) {
-        const ultimoNumeroRef = ref(db, 'ultimoNumeroAsistenciaCarreteras');
-        runTransaction(ultimoNumeroRef, current => (current || 0) + 1)
-        .then(result => {
-            const nuevoNumero = result.snapshot.val();
-            data.numeroLlamada = nuevoNumero;
-            update(ref(db, 'avisos/asistencia_carreteras/' + key), { numeroLlamada: nuevoNumero });
-            agregarFilaTabla(key, data);
-        })
-        .catch(error => console.error("Error al asignar número:", error));
-    } else {
-        agregarFilaTabla(key, data);
-    }
+onValue(ref(db,"avisos"),snap=>{
+tabla.innerHTML="";
+const avisos=snap.val()||{};
+Object.entries(avisos).forEach(([key,data])=>{
+
+if(!data.numeroLlamada){
+runTransaction(ref(db,"ultimoNumero112"),n=>(n||0)+1)
+.then(r=>update(ref(db,"avisos/"+key),{numeroLlamada:r.snapshot.val()}));
 }
 
-function agregarFilaTabla(key, data) {
-    const tr = document.createElement('tr');
-    tr.dataset.key = key;
+const tr=document.createElement("tr");
+tr.innerHTML=`
+<td class="numero-llamada">#${data.numeroLlamada||"…"}</td>
+<td>${data.nombre}</td>
+<td>${data.ubicacion}</td>
+<td class="servicio-necesitado">${data.servicio.replace("_"," ")}</td>
+<td>${data.explicacion}</td>
+<td>
+<button class="no-atendido">No atendido</button>
+<button class="en-proceso">En proceso</button>
+<button class="finalizado">Finalizado</button>
+</td>
+<td><button class="descargar-btn">PDF</button></td>
+`;
 
-    tr.innerHTML = `
-        <td class="numero-llamada">#${data.numeroLlamada}</td>
-        <td>${data.nombre}</td>
-        <td>${data.ubicacion}</td>
-        <td class="servicio-necesitado">${(data.serviciosAsignados && data.serviciosAsignados.length>0) ? data.serviciosAsignados.join(", ") : data.servicio}</td>
-        <td>${data.explicacion}</td>
-        <td>
-            <select multiple class="servicios">
-                <option value="policia">Policía</option>
-                <option value="bomberos">Bomberos</option>
-                <option value="sanitario">Sanitario</option>
-                <option value="asistencia_carreteras">Asistencia Carreteras</option>
-            </select>
-        </td>
-        <td>
-            <select class="prioridad">
-                <option value="baja">Baja</option>
-                <option value="media">Media</option>
-                <option value="alta">Alta</option>
-                <option value="prioritaria">Prioritaria</option>
-            </select>
-        </td>
-        <td>
-            <button class="estado no-atendido">No atendido</button>
-            <button class="estado en-proceso">En proceso</button>
-            <button class="estado finalizado">Finalizado</button>
-        </td>
-        <td><button class="descargar-btn">PDF</button></td>
-        <td><button class="borrar-btn">Eliminar</button></td>
-    `;
+tr.querySelectorAll(".estado");
 
-    const serviciosSelect = tr.querySelector('.servicios');
-    if (data.serviciosAsignados) {
-        Array.from(serviciosSelect.options).forEach(opt => opt.selected = data.serviciosAsignados.includes(opt.value));
-    }
+tr.querySelectorAll("button:not(.descargar-btn)").forEach(b=>{
+b.onclick=()=>update(ref(db,"avisos/"+key),{
+estado:b.textContent.toLowerCase().replace(" ","_")
+});
+});
 
-    const prioridadSelect = tr.querySelector('.prioridad');
-    prioridadSelect.value = data.prioridad || 'baja';
+tr.querySelector(".descargar-btn").onclick=()=>{
+const comentarios=prompt("Comentarios del operador:");
+if(comentarios===null)return;
+const operador=prompt("ID del operador:");
+if(operador===null)return;
 
-    tr.querySelectorAll('.estado').forEach(btn => {
-        btn.addEventListener('click', () => {
-            update(ref(db, 'avisos/' + key), { estado: btn.textContent.toLowerCase().replace(' ','_') });
-        });
-    });
+const doc=new jsPDF();
+doc.setFillColor(0,45,87);
+doc.rect(0,0,210,25,"F");
+doc.setTextColor(255);
+doc.setFont("helvetica","bold");
+doc.setFontSize(18);
+doc.text(`INFORME 112 #${data.numeroLlamada}`,105,16,{align:"center"});
 
-    serviciosSelect.addEventListener('change', () => {
-        const seleccionados = Array.from(serviciosSelect.selectedOptions).map(o => o.value);
-        update(ref(db, 'avisos/asistencia_carreteras/' + key), { serviciosAsignados: seleccionados });
-        tr.querySelector('.servicio-necesitado').textContent = seleccionados.join(", ");
-    });
-
-    prioridadSelect.addEventListener('change', () => update(ref(db, 'avisos/asistencia_carreteras/' + key), { prioridad: prioridadSelect.value }));
-
-    tr.querySelector('.descargar-btn').addEventListener('click', () => {
-        const comentarios = prompt("Comentarios del teleoperador:"); if(comentarios===null) return;
-        const identificacion = prompt("ID del teleoperador:"); if(identificacion===null) return;
-
-        const doc = new jsPDF();
-        doc.setFillColor(0, 45, 87);
-        doc.rect(0,0,210,25,'F');
-        doc.setTextColor(255,255,255);
-        doc.setFont("helvetica","bold");
-        doc.setFontSize(18);
-        doc.text(`INFORME ASISTENCIA #${data.numeroLlamada}`,105,16,{align:"center"});
-
-        let y=45;
-        function addField(label,value){
-            doc.setFont("helvetica","bold"); doc.setFontSize(11);
-            doc.text(label,20,y);
-            doc.setFont("helvetica","normal");
-            doc.text(capitalizeSentence(String(value)),70,y); y+=10;
-        }
-        addField("IDENTIFICACIÓN:", data.nombre);
-        addField("LOCALIZACIÓN:", data.ubicacion);
-        const serviciosTexto = (data.serviciosAsignados && data.serviciosAsignados.length>0)? data.serviciosAsignados.join(", "): data.servicio.replace('rescate','Asistencia Carreteras');
-        addField("TIPO SERVICIO:", serviciosTexto);
-        addField("INCIDENCIA:", data.explicacion);
-
-        y+=5; doc.line(20,y,190,y); y+=10;
-        doc.setFont("helvetica","bold"); doc.text("NOTAS DEL OPERADOR:",20,y); y+=8;
-        doc.setFont("helvetica","normal");
-        const comentariosLines = doc.splitTextToSize(capitalizeSentence(comentarios),170);
-        doc.text(comentariosLines,20,y);
-        const fecha = new Date();
-        doc.setFontSize(9); doc.setTextColor(150,150,150);
-        doc.text(`Emitido por ID: ${identificacion} | ${fecha.toLocaleString('es-ES')}`,105,285,{align:"center"});
-        doc.save(`AsistenciaCarreteras_${data.numeroLlamada}.pdf`);
-    });
-
-    tr.querySelector('.borrar-btn').addEventListener('click', () => {
-        if(confirm("¿Eliminar registro?")) {
-            remove(ref(db, 'avisos/asistencia_carreteras/' + key));
-            tr.remove();
-        }
-    });
-
-    tabla.appendChild(tr);
+let y=45;
+function campo(l,v){
+doc.setFont("helvetica","bold");doc.setFontSize(11);
+doc.text(l,20,y);
+doc.setFont("helvetica","normal");
+doc.text(capitalizar(v),70,y);y+=10;
 }
 
-// Escuchar Firebase solo para Asistencia Carreteras
-onValue(ref(db,'avisos/asistencia_carreteras/'),(snapshot)=>{
-    const avisos = snapshot.val() || {};
-    for(const key in avisos){
-        const data = avisos[key];
-        let fila = tabla.querySelector(`tr[data-key="${key}"]`);
-        if(!fila){
-            crearFila(key,data);
-            if(alertaAudio.paused) alertaAudio.play().catch(e => console.log("Audio requiere interacción"));
-        } else {
-            const botonesEstado = fila.querySelectorAll('.estado');
-            const estadoActual = (data.estado || 'no_atendido').toLowerCase().replace(' ','_');
-            botonesEstado.forEach(b => {
-                const esEsteEstado = b.textContent.toLowerCase().replace(' ','_') === estadoActual;
-                b.style.opacity = esEsteEstado?"1":"0.3";
-                b.style.filter = esEsteEstado?"grayscale(0)":"grayscale(0.8)";
-            });
-            const colServicio = fila.querySelector('.servicio-necesitado');
-            const sa = data.serviciosAsignados;
-            colServicio.textContent = (sa && sa.length>0)? sa.join(", "): data.servicio.replace('rescate','Asistencia Carreteras');
-        }
-    }
+campo("NOMBRE:",data.nombre);
+campo("UBICACIÓN:",data.ubicacion);
+campo("SERVICIO:",data.servicio.replace("_"," "));
+campo("INCIDENCIA:",data.explicacion);
+
+y+=5;doc.line(20,y,190,y);y+=10;
+doc.setFont("helvetica","bold");
+doc.text("NOTAS DEL OPERADOR:",20,y);y+=8;
+doc.setFont("helvetica","normal");
+doc.text(doc.splitTextToSize(capitalizar(comentarios),170),20,y);
+
+doc.setFontSize(9);
+doc.setTextColor(120);
+doc.text(`Emitido por ${operador} | ${new Date().toLocaleString("es-ES")}`,105,285,{align:"center"});
+
+doc.save(`Informe_112_${data.numeroLlamada}.pdf`);
+};
+
+tabla.appendChild(tr);
+audio.play().catch(()=>{});
+});
 });
 </script>
+
 </body>
 </html>
-
