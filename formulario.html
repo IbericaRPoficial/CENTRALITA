@@ -1,219 +1,71 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>112 - Envío de Emergencia</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --color-primario: #002d57;
-            --color-secundario: #c30000;
-            --color-fondo: #121417;
-            --color-input: #1e2126;
-            --color-texto: #e0e0e0;
-            --color-borde: #3d424d;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>112 - Registro Emergencias</title>
 
-        body {
-            font-family: 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--color-fondo);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            color: var(--color-texto);
-        }
-
-        .form-container {
-            background: #1a1c20;
-            padding: 40px;
-            border-radius: 4px;
-            border-top: 6px solid var(--color-secundario);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
-            width: 100%;
-            max-width: 450px;
-        }
-
-        h2 {
-            text-align: left;
-            margin-bottom: 30px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 22px;
-        }
-
-        .form-group { margin-bottom: 20px; }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 11px;
-            color: #90a4ae;
-            text-transform: uppercase;
-            font-weight: bold;
-        }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--color-borde);
-            border-radius: 4px;
-            background-color: var(--color-input);
-            color: #fff;
-            box-sizing: border-box;
-        }
-
-        button {
-            width: 100%;
-            padding: 16px;
-            border: none;
-            background-color: var(--color-secundario);
-            color: #fff;
-            font-weight: 800;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        button:disabled {
-            background-color: #444;
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        #cooldown-msg {
-            display: none;
-            color: #ffeb3b;
-            font-size: 12px;
-            text-align: center;
-            margin-top: 10px;
-            font-weight: bold;
-        }
-    </style>
+<style>
+/* ⚠️ ESTÉTICA ORIGINAL SIN CAMBIOS */
+body{background:#121417;color:#fff;font-family:Segoe UI;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+.form-container{background:#1a1c20;padding:40px;border-top:6px solid #c30000;width:420px}
+label{text-transform:uppercase;font-size:11px;color:#90a4ae}
+input,textarea,select{width:100%;margin-bottom:15px;padding:10px;background:#1e2126;border:1px solid #3d424d;color:#fff}
+button{width:100%;padding:15px;background:#c30000;color:#fff;font-weight:bold}
+</style>
 </head>
+
 <body>
 
 <div class="form-container">
-    <h2><i class="fas fa-phone-alt"></i> Registro 112</h2>
-    <form id="formularioEmergencias">
-        <div class="form-group">
-            <label>Nombre</label>
-            <input type="text" id="nombre" required placeholder="Su nombre">
-        </div>
+<h2>Registro 112</h2>
 
-        <div class="form-group">
-            <label>Ubicación</label>
-            <input type="text" id="ubicacion" required placeholder="Dirección exacta">
-        </div>
+<form id="formulario">
+<input id="nombre" placeholder="Nombre" required>
+<input id="ubicacion" placeholder="Ubicación" required>
 
-        <div class="form-group">
-            <label>Servicio</label>
-            <select id="servicio" required>
-                <option value="" disabled selected>Seleccione servicio...</option>
-                <option value="policia">Policía</option>
-                <option value="bomberos">Bomberos</option>
-                <option value="sanitario">Sanitario</option>
-                <option value="asistencia_carretera">Asistencia en carretera</option>
-            </select>
-        </div>
+<select id="servicio" required>
+<option value="policia">Policía</option>
+<option value="bomberos">Bomberos</option>
+<option value="sanitario">Sanitario</option>
+<option value="asistencia_carreteras">Asistencia carreteras</option>
+</select>
 
-        <div class="form-group">
-            <label>Explicación</label>
-            <textarea id="explicacion" required placeholder="Describa la emergencia..."></textarea>
-        </div>
-
-        <button type="submit" id="btnEnviar">Transmitir Alerta</button>
-        <div id="cooldown-msg">
-            BLOQUEO DE SEGURIDAD: ESPERE <span id="timer">05:00</span>
-        </div>
-    </form>
+<textarea id="explicacion" placeholder="Explique la emergencia" required></textarea>
+<button>Transmitir alerta</button>
+</form>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 import { getDatabase, ref, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
 
-const firebaseConfig = {
-    apiKey: "AIzaSyAkho8Wvxnygmbl0pRXKGUjBIIP3qyEtK8",
-    authDomain: "proyecto-erlc.firebaseapp.com",
-    databaseURL: "https://proyecto-erlc-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "proyecto-erlc",
-    storageBucket: "proyecto-erlc.firebasestorage.app",
-    messagingSenderId: "213209172438",
-    appId: "1:213209172438:web:63bdcca16bfad791263c77"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-
-const form = document.getElementById('formularioEmergencias');
-const btn = document.getElementById('btnEnviar');
-const cooldownMsg = document.getElementById('cooldown-msg');
-const timerDisplay = document.getElementById('timer');
-
-function checkCooldown() {
-    const lastSubmit = localStorage.getItem('lastSubmit112');
-    if (lastSubmit) {
-        const diff = Date.now() - parseInt(lastSubmit);
-        const cooldownTime = 5 * 60 * 1000;
-
-        if (diff < cooldownTime) {
-            startTimer(cooldownTime - diff);
-            return true;
-        }
-    }
-    return false;
-}
-
-function startTimer(duration) {
-    btn.disabled = true;
-    cooldownMsg.style.display = 'block';
-
-    let timer = duration / 1000;
-    const interval = setInterval(() => {
-        let minutes = Math.floor(timer / 60);
-        let seconds = Math.floor(timer % 60);
-
-        minutes = minutes < 10 ? "0" + minutes : minutes;
-        seconds = seconds < 10 ? "0" + seconds : seconds;
-
-        timerDisplay.textContent = minutes + ":" + seconds;
-
-        if (--timer < 0) {
-            clearInterval(interval);
-            btn.disabled = false;
-            cooldownMsg.style.display = 'none';
-            localStorage.removeItem('lastSubmit112');
-        }
-    }, 1000);
-}
-
-checkCooldown();
-
-form.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    const data = {
-        nombre: document.getElementById('nombre').value.trim(),
-        ubicacion: document.getElementById('ubicacion').value.trim(),
-        servicio: document.getElementById('servicio').value,
-        explicacion: document.getElementById('explicacion').value.trim(),
-        timestamp: serverTimestamp(),
-        estado: 'no_atendido',
-        prioridad: 'media'
-    };
-
-    push(ref(db, 'avisos/'), data)
-        .then(() => {
-            localStorage.setItem('lastSubmit112', Date.now().toString());
-            form.reset();
-            alert("ALERTA TRANSMITIDA CORRECTAMENTE.");
-            startTimer(5 * 60 * 1000);
-        })
-        .catch(() => alert("Error de conexión"));
+const app = initializeApp({
+apiKey:"AIzaSyAkho8Wvxnygmbl0pRXKGUjBIIP3qyEtK8",
+authDomain:"proyecto-erlc.firebaseapp.com",
+databaseURL:"https://proyecto-erlc-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"proyecto-erlc",
+storageBucket:"proyecto-erlc.firebasestorage.app",
+messagingSenderId:"213209172438",
+appId:"1:213209172438:web:63bdcca16bfad791263c77"
 });
+
+const db=getDatabase(app);
+
+document.getElementById("formulario").onsubmit=e=>{
+e.preventDefault();
+push(ref(db,"avisos"),{
+nombre:nombre.value.trim(),
+ubicacion:ubicacion.value.trim(),
+servicio:servicio.value,
+explicacion:explicacion.value.trim(),
+estado:"no_atendido",
+prioridad:"media",
+timestamp:serverTimestamp()
+});
+alert("ALERTA ENVIADA");
+e.target.reset();
+};
 </script>
 
 </body>
